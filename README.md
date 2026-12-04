@@ -1,86 +1,84 @@
-### E-commerce User Growth, Repurchase and Retention Analysis
+# First-Order Delivery Experience and 180-Day Repeat Purchasing in Brazil
 
-This repository contains my data analysis project for CISC7204 Practice 09. In this project, I look at real purchase records from Olist, an e-commerce platform in Brazil, to see how sales grew over two years, how often customers return, and who the most valuable buyers are.
+**Course**: CISC7204 Data Science and Data Visualization (Class B · Team 05 · Pair 13)  
+**Author / Contributor**: WANG CUI (`MC64143`) — Data Acquisition, Provenance & Dictionary Lead; Empirical Slides 9–14 Co-Author; Public Forum Q&A Author; Team Scribe  
+**Project Status**: Completed (December 2026)  
+**Technical Demo Video (≤ 5 min)**: [Watch on YouTube](https://youtu.be/qYd0W9C7bNk)
 
-### 1. Research Question
+---
 
-When running an online store, getting new customers is expensive, so keeping existing customers is important. My main research questions for this project are:
+## 1. Research Problem & Question
 
-- Sales Growth: How did sales and orders trend over time? What was the impact of major shopping events like Black Friday?
-- Repurchase Rate: How many customers actually came back for a second purchase? How do repeat buyers compare to one-time buyers?
-- Cohort Retention: When we group users by the month of their first purchase, how well does the platform retain them over 12 months?
-- Customer Segmentation (RFM): How can we divide customers into practical groups using Recency, Frequency, and Monetary value to see where revenue comes from?
+Acquiring new e-commerce customers is expensive, making retention a central business question. Using a strictly leakage-free landmark design, this study asks:
 
-### 2. Dataset Source and Usage Permissions
+> **Among Olist customers who had no other observed eligible purchase within 14 days after their first delivered order, to what extent do first-order delivery duration, delivery lateness, voucher payment share, and review scores (all available by Day 14) predict whether the customer makes another purchase within the next 180 days, after controlling for basic order and geographic characteristics?**
 
-- Source: Brazilian E-Commerce Public Dataset by Olist on Kaggle (https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
-- License / Permissions: CC BY-NC-SA 4.0
-- Usage: This dataset is used strictly for academic and educational purposes as part of university coursework. No private user information, passwords, or API keys are included in this repository.
+Here, **180-day non-repurchase** (`1 - repeat`) is defined explicitly as an operational inactivity proxy rather than observed permanent churn, and **voucher payment share** (`voucher_payment / total_payment`) is treated strictly as a payment composition measure rather than a verified promotional discount rate.
 
-### 3. Methods and Tools
+---
 
-- Tools: Python 3, pandas, numpy, matplotlib, seaborn, Jupyter Notebook.
-- Data preparation:
-  - Filtered for delivered orders (order_status == 'delivered') so we only count completed sales and exclude canceled or unavailable orders.
-  - Converted purchase timestamps to datetime.
-  - Merged orders, order items, customer details, and English product category translations.
-  - Used customer_unique_id to track real unique individuals rather than per-order customer_id.
-- Analysis:
-  - Monthly GMV and order volume trend analysis.
-  - Customer repurchase rate and average spending comparison between single and repeat buyers.
-  - Monthly cohort retention analysis across a 12-month window.
-  - RFM customer segmentation into 8 practical groups based on median thresholds.
-- Visualization:
-  - Monthly GMV and order volume dual-axis trend line chart.
-  - Single vs repeat buyer composition donut chart and average spending comparison bar chart.
-  - 12-month cohort retention rate heatmap.
-  - Headcount and total revenue contribution horizontal bar charts across RFM customer segments.
-  - Top 10 product categories by total GMV horizontal bar chart.
+## 2. Dataset Source & Usage Permissions
 
-### 4. Key Findings
+- **Primary Dataset**: [Brazilian E-Commerce Public Dataset by Olist (Kaggle)](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)  
+  - **Scope**: 99,441 raw orders placed across Brazil (2016–2018) across 9 relational CSV files (`orders`, `customers`, `order_items`, `order_payments`, `order_reviews`, `products`, `sellers`, `geolocation`, and `product_category_name_translation`).
+  - **Permissions**: Publicly released by Olist on Kaggle under **CC BY-NC-SA 4.0** for non-commercial academic and analytical use. No private customer PII, passwords, or restricted files are stored in this repository.
+- **Secondary Reference Dataset (Analyzed Separately, Never Pooled)**: [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) (`DOI: 10.24432/C5CG6D`, **CC BY 4.0**; 1,067,371 UK transaction lines, 2009–2011).
 
-1. Low repurchase rate is influenced by product categories: Only 2.98% (2,742 people) of customers made more than one purchase, while 97.02% of users bought just once and never returned. This is closely related to the platform's product mix, which mainly focuses on durable goods like furniture, watches, and home decor, rather than high-frequency consumables like fresh food or daily necessities.
-2. Repeat buyers are very valuable: Repeat buyers spend an average of 265.80 reais, almost double the 137.14 reais spent by one-time buyers. Even though repeat customers make up a tiny fraction of all users, their lifetime value is significantly higher.
-3. Black Friday brings back old users and drives peak sales: Sales steadily increased overall between 2017 and 2018, peaking during Black Friday in November 2017 with 973,978 reals in merchandise transaction amount and 7,187 orders. The retention heatmap also shows that during the big sale in November 2017, multiple past cohorts showed noticeable return peaks.
-4. Revenue is concentrated among two types of one-time buyers: In the RFM model, Potential Loyalists (recent high-spenders) and About to Sleep customers (older high-spenders) together contribute 78.0% of total platform sales. Champions make up only 1.4% of users (1,305 customers), but have the highest average spending (over 300 reais per customer). Timely cross-selling before high-value buyers drift away is the most valuable growth opportunity.
+---
 
-### 5. Limitations
+## 3. Methods & Tools Used
 
-1. No website traffic or browsing data: The dataset only records completed orders, so we cannot observe user browsing behavior or cart abandonment rates.
-2. Missing platform marketing cost data: There is no data on customer acquisition costs (CAC) or ad spend, making it impossible to calculate the real ROI of marketing campaigns.
-3. Early data scope: The data only goes up to the end of 2018, so it does not reflect later trends in Brazilian e-commerce or improvements in logistics.
+- **Tools**: Python 3.10+, `pandas`, `NumPy`, `scikit-learn` (seed `42`), `matplotlib`, `seaborn`, and `JupyterLab`.
+- **Data Engineering & Leakage Prevention**:
+  - Pre-aggregated item, payment, and review tables at order granularity and linked repeat buyers via `customer_unique_id` (not per-order `customer_id`).
+  - Computed exact-second `delivery_duration_days` and `delivery_delay_days`, reconciled 6 `is_delayed` boundary mismatches, and enforced a post-delivery Day-14 landmark with a conservative `31 August 2018` observation endpoint.
+  - All imputation, scaling, and encoding were fitted inside training-only pipelines on chronological splits (`31,186` train / `7,690` validation / `9,718` held-out test).
+- **Models & Evaluation Under Severe Class Imbalance (1.58% Repeat Rate)**:
+  - Compared a constant-prevalence `DummyClassifier`, a **Control-Only Logistic Regression**, an **Augmented Logistic Regression** (+ Day-14 experience variables), and a **Random Forest**.
+  - Evaluated via **Average Precision (PR-AP)**, **ROC-AUC**, **Brier score**, **95% Wilson confidence intervals**, **300-resample time-block bootstrap intervals**, and **decile probability calibration**, plus sensitivity checks (90-day horizon, review-free model, and `17 October 2018` cutoff).
 
-### 6. How to Reproduce the Analysis
+---
 
-1. Clone or download this repository:
-git clone https://github.com/wangcui92/data-science-project.git
-cd data-science-project
+## 4. Key Findings & Limitations
 
-2. Install the required Python dependencies:
-pip install -r requirements.txt
+### Key Findings
+1. **Low Baseline Repeat Rate**: Across `96,470` valid delivered orders (`93,350` unique customers), the frozen landmark cohort comprises **`48,594` eligible customers** with **`769` repeat purchasers (`1.58%`, 95% Wilson CI `[1.48%, 1.70%]`)**.
+2. **Overlapping Subgroup Intervals**: Subgroup repeat rates across delayed vs. on-time delivery (`n = 2,875` vs. `45,719`), voucher payment share (`n = 2,020` vs. `46,574`), and review scores (`n = 4,111` to `27,907`) exhibit heavily overlapping 95% Wilson intervals.
+3. **Negligible Incremental Predictive Value**: On the held-out test set (`n = 9,718`; `144` repeat buyers, `1.48%` prevalence):
+   - Dummy baseline AP = **`0.0148`**
+   - Control-only Logistic AP = **`0.0199`**
+   - Augmented Logistic AP = **`0.0201`** (incremental gain **`+0.0002`**, 95% time-block bootstrap CI **`[-0.0006, 0.0012]`** crossing zero)
+   - Random Forest AP = **`0.0182`**
+   - Sensitivity checks confirm robustness: removing reviews gives AP **`0.0206`**; a 90-day window gives AP **`0.0115`**.
 
-3. Download the Olist dataset CSV files from Kaggle and place them in the notebooks/ folder (alongside ecommerce_analysis.ipynb):
-- olist_orders_dataset.csv
-- olist_order_items_dataset.csv
-- olist_customers_dataset.csv
-- olist_products_dataset.csv
-- product_category_name_translation.csv
+### Selected Visualizations
 
-4. Open and run the analysis notebook:
-jupyter notebook notebooks/ecommerce_analysis.ipynb
+![Overall 180-Day Repeat Rate with 95% Wilson CI](images/fig_16_1_overall_wilson.png)
 
-5. Run all cells in order from top to bottom.
+![Subgroup Repeat Rates by First-Order Delay and Voucher Use](images/fig_delay_voucher_wilson.png)
 
-### 7. Project Structure
+![Held-Out Test Average Precision and Sensitivity Checks](images/fig_frozen_ap_and_sensitivity.png)
 
-- notebooks/: analysis notebook and datasets
-- images/: data visualization outputs
-- requirements.txt: Python dependencies
-- README.md: project documentation
+### Key Limitation
+- **Late-2018 Under-Coverage & Unobserved Off-Platform Activity**: Enforcing a complete 180-day follow-up window before `31 August 2018` systematically excludes `44,756` (`48%`) of unique delivered customers—concentrated after March 2018—to prevent right-censoring bias. Furthermore, purchases outside Olist are invisible, so 180-day non-repurchase cannot be equated with permanent customer attrition.
 
-### 8. Author
+---
 
-- Author: Wang Cui
-- Student ID: mc641431
-- Course: CISC7204 Data Science Practice
-- GitHub: https://github.com/wangcui92
+## 5. Instructions for Running the Analysis
+
+1. **Clone this repository** and install dependencies:
+   ```bash
+   git clone https://github.com/wangcui92/data-science-project.git
+   cd data-science-project
+   pip install -r requirements.txt
+   ```
+2. **Download the public Olist dataset** from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and place the 9 unmodified CSV files inside a local `olist_ecommerce/` directory (kept read-only).
+3. **Run the automated cleaning & feature-engineering pipeline**:
+   ```bash
+   python data_cleaning_pipeline.py
+   ```
+   Or explore interactively via JupyterLab:
+   ```bash
+   jupyter lab 01_data_cleaning_and_preprocessing.ipynb
+   ```
+4. **Consult [`DATA_DICTIONARY.md`](./DATA_DICTIONARY.md)** for full feature definitions, data types, and audit reconciliation notes.
