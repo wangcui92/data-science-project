@@ -1,7 +1,7 @@
 # First-Order Delivery Experience and 180-Day Repeat Purchasing in Brazil
 
 **Course**: CISC7204 Data Science and Data Visualization (Class B · Team 05 · Pair 13)  
-**Author / Contributor**: WANG CUI (`MC64143`) — Data Acquisition, Provenance & Dictionary Lead; Empirical Slides 9–14 Co-Author; Public Forum Q&A Author; Team Scribe  
+**Author / Contributor**: WANG CUI (`MC64143`) — Data Acquisition, Provenance & Dictionary Lead; Empirical Slides Co-Author; Public Forum Q&A; Team Scribe  
 **Project Status**: Completed (December 2026)  
 **Technical Demo Video (≤ 5 min)**: [Watch on YouTube](https://youtu.be/qYd0W9C7bNk)
 
